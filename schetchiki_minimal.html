@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Счётчики</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#000000;
+  --text:#ffffff;
+  --muted:#888888;
+  --line:#292929;
+  --active:#ffffff;
+  --activeText:#000000;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  padding:calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+  background:#000000;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;justify-content:center;align-items:flex-start;
+}
+main{width:min(560px,100%);display:flex;flex-direction:column;gap:30px;padding-top:8px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{margin:0;font-size:15px;line-height:1.2;font-weight:750;letter-spacing:.13em}
+.add{
+  display:grid;place-items:center;width:42px;height:42px;padding:0;
+  border:1px solid #444444;border-radius:50%;background:#ffffff;
+  color:#000000;font-size:27px;font-weight:350;line-height:1;
+  touch-action:manipulation
+}
+.folderbar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.folder{
+  appearance:none;border:1px solid #333333;background:transparent;color:#eeeeee;
+  border-radius:999px;padding:10px 17px;font-size:14px;font-weight:550;
+  max-width:100%;overflow-wrap:anywhere;touch-action:manipulation
+}
+.folder.selected{background:#ffffff;border-color:#ffffff;color:#000000}
+.counter{display:flex;flex-direction:column;align-items:center;gap:28px;padding-top:22px}
+.number{
+  font-size:clamp(82px,23vw,128px);font-weight:620;line-height:1;
+  letter-spacing:-.065em;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;text-align:center;max-width:100%;color:#ffffff
+}
+.value-caption{font-size:10px;letter-spacing:.16em;color:#777777;font-weight:650}
+.actions{width:min(360px,100%);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{
+  min-height:60px;border:1px solid #444444;border-radius:15px;
+  background:#000000;color:#ffffff;font-size:20px;font-weight:600;
+  touch-action:manipulation
+}
+.step.plus{background:#ffffff;color:#000000;border-color:#ffffff}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+.history{
+  width:min(440px,100%);margin:18px auto 0;
+  border-top:1px solid #292929;padding-top:20px
+}
+.history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.history-title{font-size:12px;font-weight:750;letter-spacing:.12em;color:#ffffff}
+.history-count{font-size:12px;color:#777777;font-variant-numeric:tabular-nums}
+.history-list{display:flex;flex-direction:column;gap:0;max-height:44vh;overflow:auto}
+.history-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:48px;padding:8px 2px;border-bottom:1px solid #1e1e1e
+}
+.history-event{font-size:15px;font-weight:650;color:#ffffff;white-space:nowrap}
+.history-date{
+  min-width:0;max-width:180px;padding:5px 7px;border:1px solid transparent;
+  border-radius:7px;background:transparent;color:#aaaaaa;
+  font:inherit;font-size:13px;text-align:right;font-variant-numeric:tabular-nums
+}
+.history-date:hover,.history-date:focus{border-color:#444444;outline:none;color:#ffffff}
+.history-date-edit{
+  width:150px;min-width:0;padding:7px 8px;border:1px solid #555555;
+  border-radius:7px;background:#111111;color:#ffffff;
+  font:inherit;font-size:14px;text-align:center;font-variant-numeric:tabular-nums
+}
+.history-delete{
+  flex:0 0 28px;width:28px;height:28px;border:0;border-radius:7px;
+  background:transparent;color:#777777;font-size:21px;line-height:1;
+  touch-action:manipulation
+}
+.history-delete:hover{background:#191919;color:#ffffff}
+.history-empty{font-size:13px;color:#777777;text-align:center;padding:18px 8px}
+.empty{height:150px}
+.create{width:min(340px,100%);margin:0 auto;display:flex;gap:10px;align-items:center}
+input{
+  min-width:0;flex:1;background:#080808;border:1px solid #333333;
+  border-radius:12px;padding:13px 14px;color:#ffffff;font:inherit;font-size:16px;
+  outline:none
+}
+input::placeholder{color:#777777}
+.create button{
+  border:1px solid #ffffff;border-radius:12px;background:#ffffff;
+  color:#000000;padding:13px 17px;font-size:16px
+}
+@media(max-width:380px){
+  main{gap:26px}.folder{padding:9px 13px}.step{min-height:56px}
+  .counter{gap:24px}.history{margin-top:12px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <h1 class="brand">СЧЁТЧИКИ</h1>
+    <button class="add" id="addFolder" type="button" aria-label="Добавить папку">+</button>
+  </header>
+  <nav class="folderbar" id="folderbar" aria-label="Папки"></nav>
+  <section id="workspace" aria-live="polite"></section>
+</main>
+<script>
+(() => {
+  const STORAGE_KEY = "countersFolders_v1";
+  let folders = [];
+  let activeId = null;
+  let creating = false;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (Array.isArray(saved)) {
+      folders = saved.filter(f => f && typeof f.id === "string" && typeof f.name === "string")
+        .map(f => ({
+          id:f.id,
+          name:f.name,
+          value:Number.isSafeInteger(f.value) ? f.value : 0,
+          history:Array.isArray(f.history)
+            ? f.history.filter(e => e && typeof e.id === "string" && typeof e.date === "string")
+                .map(e => ({id:e.id, date:e.date}))
+            : []
+        }));
+    }
+  } catch (_) {}
+
+  const bar = document.getElementById("folderbar");
+  const workspace = document.getElementById("workspace");
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(folders)); } catch (_) {}
+  }
+
+  function renderBar() {
+    bar.replaceChildren();
+    folders.forEach(folder => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "folder" + (folder.id === activeId ? " selected" : "");
+      button.textContent = folder.name;
+      button.addEventListener("click", () => {
+        activeId = folder.id;
+        creating = false;
+        render();
+      });
+      bar.append(button);
+    });
+  }
+
+  function renderWorkspace() {
+    workspace.replaceChildren();
+    if (creating) {
+      const form = document.createElement("form");
+      form.className = "create";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 32;
+      input.placeholder = "Название папки";
+      input.autocomplete = "off";
+      input.setAttribute("aria-label", "Название папки");
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = "＋";
+      submit.setAttribute("aria-label", "Создать папку");
+      form.append(input, submit);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (!name) { input.focus(); return; }
+        const folder = {
+          id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+          name, value:0, history:[]
+        };
+        folders.push(folder);
+        activeId = folder.id;
+        creating = false;
+        persist();
+        render();
+      });
+      workspace.append(form);
+      input.focus();
+      return;
+    }
+
+    const folder = folders.find(f => f.id === activeId);
+    if (!folder) {
+      const spacer = document.createElement("div");
+      spacer.className = "empty";
+      workspace.append(spacer);
+      return;
+    }
+
+    const section = document.createElement("section");
+    section.className = "counter";
+    const number = document.createElement("div");
+    number.className = "number";
+    number.textContent = folder.value.toLocaleString("ru-RU");
+    const valueCaption = document.createElement("div");
+    valueCaption.className = "value-caption";
+    valueCaption.textContent = "ТЕКУЩЕЕ ЗНАЧЕНИЕ";
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const minus = document.createElement("button");
+    minus.className = "step";
+    minus.type = "button";
+    minus.textContent = "−1";
+    minus.setAttribute("aria-label", "Минус один");
+    minus.addEventListener("click", () => update(-1));
+
+    const plus = document.createElement("button");
+    plus.className = "step";
+    plus.type = "button";
+    plus.textContent = "+1";
+    plus.classList.add("plus");
+    plus.setAttribute("aria-label", "Плюс один");
+    plus.addEventListener("click", () => update(1));
+
+    function update(delta) {
+      const next = folder.value + delta;
+      if (!Number.isSafeInteger(next)) return;
+      folder.value = next;
+
+      // В историю записываются только нажатия +1.
+      if (delta === 1) {
+        folder.history.push({
+          id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+          date: new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Yekaterinburg",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).format(new Date())
+        });
+      }
+
+      persist();
+      number.textContent = folder.value.toLocaleString("ru-RU");
+      if (delta === 1) renderHistory();
+    }
+
+    const history = document.createElement("section");
+    history.className = "history";
+
+    function renderHistory() {
+      history.replaceChildren();
+
+      const groups = new Map();
+      folder.history.forEach(event => {
+        if (!groups.has(event.date)) groups.set(event.date, []);
+        groups.get(event.date).push(event);
+      });
+
+      const groupedHistory = [...groups.entries()]
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      const head = document.createElement("div");
+      head.className = "history-head";
+      const heading = document.createElement("div");
+      heading.className = "history-title";
+      heading.textContent = "История нажатий +1";
+      const count = document.createElement("div");
+      count.className = "history-count";
+      count.textContent = folder.history.length.toLocaleString("ru-RU") + " нажатий";
+      head.append(heading, count);
+
+      const list = document.createElement("div");
+      list.className = "history-list";
+
+      if (groupedHistory.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "Нажатий пока нет";
+        list.append(empty);
+      } else {
+        groupedHistory.forEach(([dateValue, events]) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+
+          const label = document.createElement("div");
+          label.className = "history-event";
+          label.textContent = "+" + events.length.toLocaleString("ru-RU");
+
+          const date = document.createElement("button");
+          date.type = "button";
+          date.className = "history-date";
+          date.textContent = formatDate(dateValue);
+          date.title = "Нажмите, чтобы изменить дату";
+          date.setAttribute("aria-label", "Изменить дату " + formatDate(dateValue));
+          date.addEventListener("click", () => {
+            const editor = document.createElement("input");
+            editor.type = "text";
+            editor.inputMode = "numeric";
+            editor.autocomplete = "off";
+            editor.maxLength = 10;
+            editor.placeholder = "ДД.ММ.ГГГГ";
+            editor.className = "history-date-edit";
+            editor.value = formatDate(dateValue);
+            editor.setAttribute("aria-label", "Новая дата в формате ДД.ММ.ГГГГ");
+            date.replaceWith(editor);
+            editor.focus();
+            editor.select();
+
+            let saved = false;
+            function saveDate() {
+              if (saved) return;
+              saved = true;
+              const entered = editor.value.trim();
+              const match = entered.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+              if (match) {
+                const day = Number(match[1]);
+                const month = Number(match[2]);
+                const year = Number(match[3]);
+                const check = new Date(Date.UTC(year, month - 1, day));
+                const valid = year >= 1 &&
+                  check.getUTCFullYear() === year &&
+                  check.getUTCMonth() === month - 1 &&
+                  check.getUTCDate() === day;
+                if (valid) {
+                  const newDate = year + "-" + match[2] + "-" + match[1];
+                  events.forEach(event => { event.date = newDate; });
+                  persist();
+                }
+              }
+              renderHistory();
+            }
+
+            editor.addEventListener("blur", saveDate);
+            editor.addEventListener("keydown", event => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                editor.blur();
+              } else if (event.key === "Escape") {
+                saved = true;
+                renderHistory();
+              }
+            });
+          });
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "history-delete";
+          remove.textContent = "×";
+          remove.title = "Удалить эту дату из истории";
+          remove.setAttribute("aria-label", "Удалить дату " + formatDate(dateValue));
+          remove.addEventListener("click", () => {
+            const ids = new Set(events.map(event => event.id));
+            folder.history = folder.history.filter(event => !ids.has(event.id));
+            // Удаляется только группа истории, значение счётчика не меняется.
+            persist();
+            renderHistory();
+          });
+
+          item.append(label, date, remove);
+          list.append(item);
+        });
+      }
+
+      history.append(head, list);
+    }
+
+    function formatDate(isoDate) {
+      const parts = isoDate.split("-");
+      return parts.length === 3 ? parts[2] + "." + parts[1] + "." + parts[0] : isoDate;
+    }
+
+    actions.append(minus, plus);
+    section.append(number, valueCaption, actions);
+    workspace.append(section, history);
+    renderHistory();
+  }
+
+  function render() {
+    renderBar();
+    renderWorkspace();
+  }
+
+  document.getElementById("addFolder").addEventListener("click", () => {
+    creating = true;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
