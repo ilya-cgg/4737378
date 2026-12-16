@@ -32,7 +32,7 @@
       --glass-control-hover: rgba(34, 34, 42, 0.9);
       --glass-modal: rgba(18, 18, 24, 0.88);
       --input-bg: rgba(8, 8, 11, 0.85);
-      --backdrop-bg: rgba(0, 0, 0, 0.74);
+      --backdrop-bg: rgba(0, 0, 0, 0.62);
 
       --border-cal: rgba(255, 255, 255, 0.085);
       --border-card: rgba(255, 255, 255, 0.075);
@@ -94,7 +94,7 @@
       --glass-control-hover: rgba(255, 255, 255, 0.98);
       --glass-modal: rgba(255, 255, 255, 0.92);
       --input-bg: rgba(243, 244, 248, 0.92);
-      --backdrop-bg: rgba(15, 18, 28, 0.36);
+      --backdrop-bg: rgba(15, 18, 28, 0.28);
 
       --border-cal: rgba(15, 23, 42, 0.08);
       --border-card: rgba(15, 23, 42, 0.075);
@@ -155,7 +155,7 @@
       --grid-gap: 6px;
       --cal-pad-x: 10px;
       --cal-pad-y: 12px;
-      --cell: clamp(36px, calc((100vw - 24px - 2 * var(--cal-pad-x) - 6 * var(--grid-gap)) / 7), 62px);
+      --cell: clamp(38px, calc((100vw - 16px - 2 * var(--cal-pad-x) - 6 * var(--grid-gap)) / 7), 62px);
       --cal-grid-w: calc(7 * var(--cell) + 6 * var(--grid-gap));
       --cal-grid-h: calc(6 * var(--cell) + 5 * var(--grid-gap));
       --cal-card-w: calc(var(--cal-grid-w) + 2 * var(--cal-pad-x) + 2px);
@@ -219,18 +219,18 @@
     }
 
     /* =========================================================
-       KEYFRAME ANIMATIONS (ALL 13 REQUIRED EFFECTS, NON-SHIFTING)
+       KEYFRAME ANIMATIONS (GEOMETRY-STABLE, NO SCALE SHIFT)
        ========================================================= */
     @keyframes heartPulse {
-      0% { transform: scale(1); filter: var(--heart-glow); }
-      45% { transform: scale(1.22); filter: var(--heart-glow-strong); }
-      100% { transform: scale(1); filter: var(--heart-glow); }
+      0% { filter: var(--heart-glow); }
+      45% { filter: var(--heart-glow-strong); }
+      100% { filter: var(--heart-glow); }
     }
 
     @keyframes heartAppear {
-      0% { opacity: 0; transform: scale(0.45); filter: var(--heart-glow-strong); }
-      65% { opacity: 1; transform: scale(1.16); filter: var(--heart-glow-strong); }
-      100% { opacity: 1; transform: scale(1); filter: var(--heart-glow); }
+      0% { opacity: 0; filter: var(--heart-glow-strong); }
+      65% { opacity: 1; filter: var(--heart-glow-strong); }
+      100% { opacity: 1; filter: var(--heart-glow); }
     }
 
     @keyframes selectedGlowIn {
@@ -249,36 +249,23 @@
     }
 
     @keyframes dayFadeIn {
-      0% { opacity: 0; transform: scale(0.95); }
-      100% { opacity: 1; transform: scale(1); }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
     @keyframes statNumUpdate {
-      0% { opacity: 0.25; transform: translateY(6px); }
-      60% { opacity: 1; transform: translateY(-1px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0.35; }
+      100% { opacity: 1; }
     }
 
     @keyframes cardEntrance {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
     @keyframes modeCrossFade {
-      0% { opacity: 0; transform: scale(0.975); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes confirmFlash {
-      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55), var(--day-selected-shadow); }
-      50% { box-shadow: 0 0 28px 2px rgba(244, 63, 94, 0.55), inset 0 0 0 1.5px rgba(255, 255, 255, 0.45); }
-      100% { box-shadow: var(--day-selected-shadow); }
-    }
-
-    @keyframes doneConfirmPulse {
-      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
-      55% { transform: scale(1.02); box-shadow: 0 0 24px 2px rgba(244, 63, 94, 0.55); }
-      100% { transform: scale(1); box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35); }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
     /* =========================================================
@@ -290,107 +277,284 @@
       width: 100%;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: 14px 12px 20px;
+      padding: 12px 8px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 10px;
     }
 
-    /* 1. TOP AREA — Clean luxury bar with theme & editor auth controls */
+    /* =========================================================
+       1. TOP BAR
+       Mobile (< 760px): 2 rows (Stats + Actions | Month Switcher)
+       Desktop (>= 760px): 1 horizontal row aligned to calendar
+       ========================================================= */
     .top-bar {
       width: var(--cal-card-w);
-      height: 44px;
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "stats actions"
+        "nav nav";
+      row-gap: 8px;
+      column-gap: 6px;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 4px;
       flex-shrink: 0;
-      animation: cardEntrance 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cardEntrance 0.35s ease both;
     }
 
-    .top-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      user-select: none;
+    /* Three separate rounded glass stat blocks */
+    .stats-strip {
+      grid-area: stats;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
       min-width: 0;
     }
 
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 11px;
-      background: var(--glass-control);
-      border: 1px solid var(--border-control);
-      box-shadow: var(--specular-subtle);
-      display: inline-flex;
+    .stat-pill {
+      height: 46px;
+      padding: 0 6px;
+      border-radius: 16px;
+      background: var(--glass-card);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--shadow-card), var(--specular-subtle);
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      gap: 2px;
+      min-width: 0;
+      position: relative;
       transition: var(--theme-transition);
     }
 
-    .brand-mark svg {
-      width: 15px;
-      height: 15px;
-      fill: var(--heart-fill);
-      filter: var(--heart-glow);
+    @media (hover: hover) {
+      .stat-pill:hover {
+        background: var(--glass-card-hover);
+        border-color: var(--border-card-hover);
+        box-shadow: var(--shadow-card-hover), var(--specular-subtle);
+      }
     }
 
-    .brand-title {
+    .stat-label {
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .stat-value-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      line-height: 1;
+    }
+
+    .stat-heart {
+      width: 11px;
+      height: 11px;
+      fill: var(--heart-fill);
+      filter: var(--heart-glow);
+      flex-shrink: 0;
+      transition: filter 0.25s ease;
+    }
+
+    .stat-heart.is-pulsing {
+      animation: heartPulse 0.4s ease;
+    }
+
+    .stat-pill:hover .stat-heart {
+      filter: var(--heart-glow-strong);
+    }
+
+    .stat-value {
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      display: inline-block;
+      transition: color 0.25s ease;
+    }
+
+    .stat-value.zero {
+      color: var(--text-muted);
+    }
+
+    .stat-value.is-updating {
+      animation: statNumUpdate 0.28s ease;
+    }
+
+    /* Month & Year Switcher (fixed title width so arrows never shift) */
+    .month-nav {
+      grid-area: nav;
+      justify-self: center;
+      height: 44px;
+      padding: 3px;
+      border-radius: 17px;
+      background: var(--glass-control);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-control);
+      box-shadow: var(--shadow-card), var(--specular-subtle);
+      display: inline-grid;
+      grid-template-columns: 36px 158px 36px;
+      align-items: center;
+      gap: 2px;
+      transition: var(--theme-transition);
+    }
+
+    @media (hover: hover) {
+      .month-nav:hover {
+        border-color: var(--border-control-hover);
+      }
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--text-secondary);
-      transition: color 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .nav-title-btn {
+      width: 158px;
+      height: 36px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      padding: 0 8px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-title-btn .nav-chevron {
+      width: 13px;
+      height: 13px;
+      stroke: var(--text-secondary);
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+      transition: transform 0.25s ease, stroke 0.2s ease;
+    }
+
+    .nav-title-btn.is-year-mode {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(244, 63, 94, 0.28);
+    }
+
+    .nav-title-btn.is-year-mode .nav-chevron {
+      transform: rotate(180deg);
+      stroke: var(--ruby-bright);
+    }
+
+    @media (hover: hover) {
+      .nav-btn:hover,
+      .nav-title-btn:hover {
+        background: var(--day-hover-bg);
+        color: var(--text);
+      }
+
+      .nav-title-btn.is-year-mode:hover {
+        background: rgba(225, 29, 72, 0.22);
+      }
+    }
+
+    /* Right: Auth & Theme Controls (fixed widths for all label variants) */
+    .top-actions {
+      grid-area: actions;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .theme-toggle,
     .auth-btn {
-      height: 38px;
-      padding: 0 13px;
-      border-radius: 999px;
+      height: 46px;
+      padding: 0 8px;
+      border-radius: 16px;
       border: 1px solid var(--border-control);
       background: var(--glass-control);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       box-shadow: var(--specular-subtle);
       color: var(--text-secondary);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 4px;
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
-      transition: var(--theme-transition), transform 0.14s ease;
+      flex-shrink: 0;
+      transition: var(--theme-transition);
+    }
+
+    .auth-btn {
+      width: 78px;
+    }
+
+    .theme-toggle {
+      width: 84px;
     }
 
     .theme-toggle svg,
     .auth-btn svg {
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       stroke: currentColor;
       stroke-width: 1.9;
       stroke-linecap: round;
       stroke-linejoin: round;
       fill: none;
       flex-shrink: 0;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .auth-btn.is-editor {
@@ -400,8 +564,8 @@
 
     .auth-dot {
       display: none;
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--ruby-bright);
       box-shadow: 0 0 8px rgba(244, 63, 94, 0.8);
@@ -420,13 +584,65 @@
       display: none;
     }
 
-    @media (max-width: 419px) {
-      .auth-btn {
-        padding: 0 10px;
+    /* Ultra-compact mobile safeguard (< 375px) so 5 items in Row 1 never overflow */
+    @media (max-width: 374px) {
+      .stats-strip {
+        gap: 3px;
       }
 
-      .auth-btn-label {
-        display: none;
+      .stat-pill {
+        padding: 0 3px;
+      }
+
+      .stat-label {
+        font-size: 8.5px;
+      }
+
+      .stat-value {
+        font-size: 12.5px;
+      }
+
+      .stat-heart {
+        width: 9.5px;
+        height: 9.5px;
+      }
+
+      .top-actions {
+        gap: 3px;
+      }
+
+      .theme-toggle,
+      .auth-btn {
+        padding: 0 6px;
+        font-size: 10.5px;
+        gap: 3px;
+      }
+
+      .auth-btn {
+        width: 66px;
+      }
+
+      .theme-toggle {
+        width: 72px;
+      }
+
+      .theme-toggle svg,
+      .auth-btn svg {
+        width: 11px;
+        height: 11px;
+      }
+
+      .month-nav {
+        grid-template-columns: 34px 148px 34px;
+      }
+
+      .nav-btn {
+        width: 34px;
+      }
+
+      .nav-title-btn {
+        width: 148px;
+        font-size: 13.5px;
       }
     }
 
@@ -444,10 +660,8 @@
     .auth-btn:active,
     .nav-btn:active,
     .nav-title-btn:active,
-    .modal-step-btn:active,
     .modal-action-btn:active {
-      transform: scale(0.965);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.32);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.26);
     }
 
     .theme-icon-sun,
@@ -481,8 +695,9 @@
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
+      touch-action: pan-y;
       transition: var(--theme-transition);
-      animation: cardEntrance 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+      animation: cardEntrance 0.4s ease 0.04s both;
     }
 
     .calendar-surface::before {
@@ -551,7 +766,7 @@
 
     .days-grid.anim-mode,
     .year-grid.anim-mode {
-      animation: modeCrossFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: modeCrossFade 0.24s ease both;
     }
 
     .year-grid.anim-next {
@@ -562,7 +777,7 @@
       animation: slideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Normal Square Day Cell — NO permanent border */
+    /* Normal Square Day Cell — NO permanent border, NO scale on press */
     .day-cell {
       width: var(--cell);
       height: var(--cell);
@@ -579,12 +794,12 @@
       position: relative;
       user-select: none;
       overflow: visible;
-      transition: background-color 0.22s ease, box-shadow 0.24s ease, transform 0.14s ease;
+      transition: background-color 0.22s ease, box-shadow 0.24s ease;
     }
 
     .day-cell.anim-day {
-      animation: dayFadeIn 0.24s ease both;
-      animation-delay: calc(var(--stagger, 0) * 8ms);
+      animation: dayFadeIn 0.22s ease both;
+      animation-delay: calc(var(--stagger, 0) * 7ms);
     }
 
     @media (hover: hover) {
@@ -594,7 +809,7 @@
     }
 
     .day-cell:not(.empty):active {
-      transform: scale(0.95);
+      background: var(--day-hover-bg);
     }
 
     .day-cell.empty {
@@ -623,10 +838,6 @@
 
     .day-cell.is-selected.just-selected {
       animation: selectedGlowIn 0.24s ease-out;
-    }
-
-    .day-cell.just-confirmed {
-      animation: confirmFlash 0.55s ease-out;
     }
 
     .day-cell.today::after {
@@ -681,7 +892,6 @@
       stroke-width: 1.5;
       paint-order: stroke fill;
       filter: var(--heart-glow);
-      transform-origin: center;
       --step: min(var(--heart-step), calc((100% - var(--heart-size)) / var(--n-minus-1, 1)));
       left: calc(50% - (var(--heart-size) + var(--n-minus-1, 0) * var(--step)) / 2 + var(--i, 0) * var(--step));
       transition: filter 0.22s ease;
@@ -692,7 +902,7 @@
     }
 
     .heart-item.is-new {
-      animation: heartAppear 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: heartAppear 0.28s ease both;
     }
 
     .day-cell:hover .heart-item {
@@ -724,7 +934,7 @@
       cursor: pointer;
       user-select: none;
       position: relative;
-      transition: background-color 0.2s ease, box-shadow 0.22s ease, transform 0.14s ease;
+      transition: background-color 0.2s ease, box-shadow 0.22s ease;
     }
 
     .month-cell.has-val {
@@ -756,7 +966,7 @@
     }
 
     .month-cell:active {
-      transform: scale(0.96);
+      background: var(--month-cell-hover);
     }
 
     .month-name {
@@ -801,254 +1011,14 @@
     }
 
     /* =========================================================
-       3. MONTH & YEAR SWITCHER (BELOW CALENDAR, ABOVE STATS)
-       ========================================================= */
-    .month-nav-wrap {
-      width: var(--cal-card-w);
-      display: flex;
-      justify-content: center;
-      flex-shrink: 0;
-      animation: cardEntrance 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-    }
-
-    .month-nav {
-      width: min(100%, 360px);
-      height: 46px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--glass-control);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-control);
-      box-shadow: var(--shadow-card), var(--specular-subtle);
-      display: grid;
-      grid-template-columns: 42px 1fr 42px;
-      align-items: center;
-      gap: 4px;
-      transition: var(--theme-transition);
-    }
-
-    @media (hover: hover) {
-      .month-nav:hover {
-        border-color: var(--border-control-hover);
-      }
-    }
-
-    .nav-btn {
-      width: 38px;
-      height: 38px;
-      margin: 0 auto;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
-    }
-
-    .nav-btn svg {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      fill: none;
-    }
-
-    .nav-title-btn {
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      overflow: hidden;
-      padding: 0 14px;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
-    }
-
-    .nav-title-btn .nav-chevron {
-      width: 14px;
-      height: 14px;
-      stroke: var(--text-secondary);
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      fill: none;
-      flex-shrink: 0;
-      transition: transform 0.25s ease, stroke 0.2s ease;
-    }
-
-    .nav-title-btn.is-year-mode {
-      background: rgba(225, 29, 72, 0.14);
-      border-color: rgba(244, 63, 94, 0.28);
-    }
-
-    .nav-title-btn.is-year-mode .nav-chevron {
-      transform: rotate(180deg);
-      stroke: var(--ruby-bright);
-    }
-
-    @media (hover: hover) {
-      .nav-btn:hover,
-      .nav-title-btn:hover {
-        background: var(--day-hover-bg);
-        color: var(--text);
-      }
-
-      .nav-title-btn.is-year-mode:hover {
-        background: rgba(225, 29, 72, 0.22);
-      }
-    }
-
-    /* =========================================================
-       4. THREE STATISTICAL GLASS CARDS (ALIGNED TO CALENDAR)
-       ========================================================= */
-    .stats-row {
-      width: var(--cal-card-w);
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      flex-shrink: 0;
-      animation: cardEntrance 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-    }
-
-    .stat-card {
-      height: 76px;
-      padding: 0 16px;
-      border-radius: var(--radius-lg);
-      background: var(--glass-card);
-      backdrop-filter: blur(22px) saturate(135%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
-      border: 1px solid var(--border-card);
-      box-shadow: var(--shadow-card), var(--specular-subtle);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 5px;
-      position: relative;
-      overflow: hidden;
-      transition: var(--theme-transition);
-    }
-
-    .stat-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 16%;
-      right: 16%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-      pointer-events: none;
-    }
-
-    @media (hover: hover) {
-      .stat-card:hover {
-        background: var(--glass-card-hover);
-        border-color: var(--border-card-hover);
-        box-shadow: var(--shadow-card-hover), var(--specular-subtle);
-      }
-    }
-
-    .stat-card-total {
-      grid-column: 1 / -1;
-    }
-
-    .stat-card-total::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(220px 80px at 0% 100%, rgba(225, 29, 72, 0.09), transparent 70%);
-      pointer-events: none;
-    }
-
-    .stat-label {
-      height: 16px;
-      line-height: 16px;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.015em;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      position: relative;
-      z-index: 1;
-    }
-
-    .stat-value-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 28px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .stat-heart {
-      width: 16px;
-      height: 16px;
-      fill: var(--heart-fill);
-      filter: var(--heart-glow);
-      flex-shrink: 0;
-      transform-origin: center;
-      transition: filter 0.25s ease;
-    }
-
-    .stat-heart.is-pulsing {
-      animation: heartPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .stat-card:hover .stat-heart {
-      filter: var(--heart-glow-strong);
-    }
-
-    .stat-value {
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      display: inline-block;
-      transition: color 0.25s ease;
-    }
-
-    .stat-card-total .stat-value {
-      font-size: 26px;
-    }
-
-    .stat-value.zero {
-      color: var(--text-muted);
-    }
-
-    .stat-value.is-updating {
-      animation: statNumUpdate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* =========================================================
-       DATE EDITING GLASS MODAL (SMOOTH OPEN & CLOSE)
+       MODALS & COMPACT HEARTS POPUP MENU (STATIC GEOMETRY)
        ========================================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: var(--backdrop-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1057,7 +1027,7 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .modal-backdrop.open {
@@ -1079,12 +1049,7 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      transform: translateY(10px) scale(0.96);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), var(--theme-transition);
-    }
-
-    .modal-backdrop.open .modal {
-      transform: translateY(0) scale(1);
+      transition: var(--theme-transition);
     }
 
     .modal-date {
@@ -1095,98 +1060,124 @@
       font-weight: 600;
       letter-spacing: 0.01em;
       color: var(--text);
+      user-select: none;
     }
 
-    .modal-hearts-preview {
-      position: relative;
-      width: 100%;
-      height: 28px;
-      overflow: hidden;
-      --heart-size: 20px;
-      --heart-step: 11px;
+    /* Compact Hearts Popup Menu — top-anchored in mid-viewport so wrapping never jumps the header */
+    .hearts-backdrop {
+      align-items: flex-start;
+      padding-top: clamp(92px, 26vh, 250px);
     }
 
-    .modal-input-row {
-      display: flex;
-      justify-content: center;
+    .hearts-menu {
+      width: min(316px, calc(100vw - 32px));
+      max-width: 316px;
+      padding: 20px 20px 22px;
+      gap: 16px;
     }
 
-    .modal-num-input {
-      width: 100%;
-      height: 64px;
-      font-family: var(--font);
-      font-size: 40px;
-      font-weight: 600;
-      text-align: center;
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border-control);
-      border-radius: var(--radius-md);
-      outline: none;
-      font-variant-numeric: tabular-nums;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
-      -moz-appearance: textfield;
-    }
-
-    .modal-num-input:focus {
-      border-color: var(--ruby-bright);
-      box-shadow: 0 0 18px rgba(225, 29, 72, 0.18);
-    }
-
-    .modal-num-input::-webkit-outer-spin-button,
-    .modal-num-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .modal-step-btns {
+    .hearts-menu-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(5, 46px);
       gap: 10px;
-      height: 52px;
+      justify-content: center;
+      align-content: start;
+      width: 100%;
+      min-height: 46px;
+      max-height: min(46dvh, 270px);
+      overflow-y: auto;
+      padding: 2px 0;
+      scrollbar-width: thin;
     }
 
-    .modal-step-btn {
-      height: 52px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-control);
-      background: var(--glass-control);
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
+    .heart-slot-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: var(--specular-subtle);
-      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+      cursor: pointer;
+      user-select: none;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
 
-    .modal-step-btn svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      stroke-width: 2.1;
+    .heart-slot-btn svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+      pointer-events: none;
+      transition: filter 0.18s ease, stroke 0.18s ease, opacity 0.18s ease;
+    }
+
+    .heart-slot-btn.is-filled svg {
+      fill: var(--heart-fill);
+      stroke: var(--heart-stroke);
+      stroke-width: 1.2;
+      paint-order: stroke fill;
+      filter: var(--heart-glow);
+    }
+
+    .heart-slot-btn.is-empty svg {
+      fill: transparent;
+      stroke: var(--text-secondary);
+      stroke-width: 1.8;
       stroke-linecap: round;
-      fill: none;
+      stroke-linejoin: round;
+      opacity: 0.82;
     }
 
     @media (hover: hover) {
-      .modal-step-btn:hover {
-        background: var(--glass-control-hover);
-        border-color: var(--border-control-hover);
+      .heart-slot-btn.is-filled:hover {
+        background: var(--day-hover-bg);
+        border-color: var(--border-control);
+      }
+
+      .heart-slot-btn.is-filled:hover svg {
+        filter: var(--heart-glow-strong);
+      }
+
+      .heart-slot-btn.is-empty:hover {
+        background: var(--day-val-bg);
+        border-color: var(--border-card-hover);
+      }
+
+      .heart-slot-btn.is-empty:hover svg {
+        stroke: var(--ruby-bright);
+        opacity: 1;
       }
     }
 
-    .modal-step-btn.plus {
-      background: var(--ruby-grad);
-      color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    .heart-slot-btn.is-filled:active {
+      background: var(--day-hover-bg);
+      border-color: var(--border-control);
     }
 
-    @media (hover: hover) {
-      .modal-step-btn.plus:hover {
-        background: var(--ruby-grad-hover);
-        box-shadow: 0 8px 24px rgba(225, 29, 72, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    .heart-slot-btn.is-empty:active {
+      background: var(--day-val-bg);
+      border-color: var(--border-card-hover);
+    }
+
+    @media (max-width: 359px) {
+      .hearts-menu-grid {
+        grid-template-columns: repeat(5, 40px);
+        gap: 8px;
+        min-height: 40px;
+      }
+
+      .heart-slot-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+
+      .heart-slot-btn svg {
+        width: 23px;
+        height: 23px;
       }
     }
 
@@ -1210,7 +1201,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .modal-action-btn:disabled {
@@ -1240,10 +1231,6 @@
         color: #FFFFFF;
         box-shadow: 0 8px 26px rgba(225, 29, 72, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
       }
-    }
-
-    .modal-action-btn.primary.is-confirming {
-      animation: doneConfirmPulse 0.24s ease-out;
     }
 
     /* =========================================================
@@ -1311,7 +1298,7 @@
       position: fixed;
       left: 50%;
       bottom: 18px;
-      transform: translateX(-50%) translateY(14px);
+      transform: translateX(-50%);
       max-width: min(92vw, 380px);
       padding: 10px 16px;
       border-radius: 999px;
@@ -1327,12 +1314,11 @@
       opacity: 0;
       pointer-events: none;
       z-index: 80;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.22s ease;
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
     }
 
     .toast.is-error {
@@ -1345,18 +1331,69 @@
        ========================================================= */
     @media (min-width: 560px) {
       :root {
-        --grid-gap: 8px;
-        --cal-pad-x: 18px;
-        --cal-pad-y: 16px;
-        --cell: clamp(50px, min(calc((100vw - 48px - 2 * var(--cal-pad-x) - 6 * var(--grid-gap)) / 7), calc((100dvh - 332px - 5 * var(--grid-gap)) / 6)), 92px);
+        --grid-gap: 7px;
+        --cal-pad-x: 16px;
+        --cal-pad-y: 14px;
+        --cell: clamp(50px, min(calc((100vw - 48px - 2 * var(--cal-pad-x) - 6 * var(--grid-gap)) / 7), calc((100dvh - 170px - 5 * var(--grid-gap)) / 6)), 92px);
         --heart-size: 14px;
         --heart-step: 7px;
         --heart-slot-h: 19px;
       }
 
       .app {
-        padding: 18px 24px 24px;
-        gap: 15px;
+        padding: 16px 24px 18px;
+        gap: 12px;
+      }
+
+      .stat-pill {
+        height: 48px;
+        padding: 0 10px;
+      }
+
+      .stat-label {
+        font-size: 10.5px;
+      }
+
+      .stat-heart {
+        width: 12px;
+        height: 12px;
+      }
+
+      .stat-value {
+        font-size: 15.5px;
+      }
+
+      .month-nav {
+        height: 46px;
+        grid-template-columns: 36px 168px 36px;
+      }
+
+      .nav-title-btn {
+        width: 168px;
+        font-size: 15px;
+        padding: 0 10px;
+      }
+
+      .theme-toggle,
+      .auth-btn {
+        height: 48px;
+        padding: 0 10px;
+        font-size: 12.5px;
+        gap: 6px;
+      }
+
+      .auth-btn {
+        width: 90px;
+      }
+
+      .theme-toggle {
+        width: 98px;
+      }
+
+      .theme-toggle svg,
+      .auth-btn svg {
+        width: 14px;
+        height: 14px;
       }
 
       .day-cell {
@@ -1379,31 +1416,106 @@
       .month-name {
         font-size: 15px;
       }
-
-      .stats-row {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .stat-card-total {
-        grid-column: auto;
-      }
-
-      .stat-card {
-        height: 82px;
-        padding: 0 16px;
-      }
     }
 
     /* =========================================================
-       DESKTOP / LAPTOP FULLSCREEN SQUARE-CELL PROPORTIONAL LAYOUT
+       DESKTOP / LAPTOP SINGLE-ROW TOP BAR & BALANCED CALENDAR
        ========================================================= */
+    @media (min-width: 760px) {
+      :root {
+        --cell: clamp(54px, min(calc((100vw - 48px - 2 * var(--cal-pad-x) - 6 * var(--grid-gap)) / 7), calc((100dvh - 140px - 5 * var(--grid-gap)) / 6)), 94px);
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .stats-strip {
+        display: inline-flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .stat-pill {
+        width: 74px;
+        height: 48px;
+        padding: 0 8px;
+        border-radius: 17px;
+        gap: 3px;
+        flex-shrink: 0;
+      }
+
+      .stat-label {
+        font-size: 10.5px;
+      }
+
+      .stat-heart {
+        width: 13px;
+        height: 13px;
+      }
+
+      .stat-value {
+        font-size: 16px;
+      }
+
+      .month-nav {
+        height: 48px;
+        padding: 4px;
+        border-radius: 17px;
+        grid-template-columns: 34px 158px 34px;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+
+      .nav-btn {
+        width: 34px;
+        height: 38px;
+      }
+
+      .nav-title-btn {
+        width: 158px;
+        height: 38px;
+        font-size: 15px;
+        padding: 0 8px;
+      }
+
+      .top-actions {
+        gap: 6px;
+      }
+
+      .theme-toggle,
+      .auth-btn {
+        height: 48px;
+        padding: 0 10px;
+        border-radius: 17px;
+        font-size: 12.5px;
+        gap: 5px;
+      }
+
+      .auth-btn {
+        width: 86px;
+      }
+
+      .theme-toggle {
+        width: 96px;
+      }
+
+      .theme-toggle svg,
+      .auth-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+
     @media (min-width: 900px) {
       :root {
-        --grid-gap: 9px;
-        --cal-pad-x: 22px;
-        --cal-pad-y: 18px;
-        --cell: clamp(56px, min(calc((100vw - 88px - 2 * var(--cal-pad-x) - 6 * var(--grid-gap)) / 7), calc((100dvh - 336px - 5 * var(--grid-gap)) / 6)), 118px);
+        --grid-gap: 8px;
+        --cal-pad-x: 18px;
+        --cal-pad-y: 15px;
+        --cell: clamp(58px, min(calc((100vw - 80px - 2 * var(--cal-pad-x) - 6 * var(--grid-gap)) / 7), calc((100dvh - 144px - 5 * var(--grid-gap)) / 6)), 98px);
         --heart-size: 16px;
         --heart-step: 9px;
         --heart-slot-h: 22px;
@@ -1417,8 +1529,104 @@
       .app {
         width: 100%;
         height: 100dvh;
-        padding: 18px 28px 20px;
-        gap: 14px;
+        padding: 16px 28px 18px;
+        gap: 13px;
+      }
+
+      .top-bar {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        grid-template-areas: "stats nav actions";
+        align-items: center;
+        gap: 10px;
+      }
+
+      .stats-strip {
+        justify-self: start;
+        gap: 6px;
+      }
+
+      .stat-pill {
+        width: 78px;
+        height: 52px;
+        padding: 0 10px;
+        border-radius: 18px;
+        gap: 3px;
+      }
+
+      .stat-label {
+        font-size: 11px;
+      }
+
+      .stat-heart {
+        width: 14px;
+        height: 14px;
+      }
+
+      .stat-value {
+        font-size: 17px;
+      }
+
+      .month-nav {
+        justify-self: center;
+        height: 52px;
+        padding: 4px;
+        border-radius: 18px;
+        grid-template-columns: 36px 168px 36px;
+        gap: 2px;
+      }
+
+      .nav-btn {
+        width: 36px;
+        height: 42px;
+        border-radius: 14px;
+      }
+
+      .nav-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .nav-title-btn {
+        width: 168px;
+        height: 42px;
+        border-radius: 14px;
+        font-size: 16px;
+        padding: 0 10px;
+        gap: 6px;
+      }
+
+      .nav-title-btn .nav-chevron {
+        width: 14px;
+        height: 14px;
+      }
+
+      .top-actions {
+        justify-self: end;
+        gap: 8px;
+      }
+
+      .theme-toggle,
+      .auth-btn {
+        height: 52px;
+        padding: 0 12px;
+        border-radius: 18px;
+        font-size: 13.5px;
+        gap: 7px;
+      }
+
+      .auth-btn {
+        width: 96px;
+      }
+
+      .theme-toggle {
+        width: 108px;
+      }
+
+      .theme-toggle svg,
+      .auth-btn svg {
+        width: 16px;
+        height: 16px;
       }
 
       .weekdays {
@@ -1427,7 +1635,7 @@
       }
 
       .day-cell {
-        border-radius: 18px;
+        border-radius: 16px;
         gap: 6px;
       }
 
@@ -1445,11 +1653,11 @@
       }
 
       .year-grid {
-        gap: 12px;
+        gap: 11px;
       }
 
       .month-cell {
-        border-radius: 18px;
+        border-radius: 16px;
         gap: 8px;
       }
 
@@ -1465,65 +1673,70 @@
         width: 14px;
         height: 14px;
       }
-
-      .month-nav {
-        max-width: 400px;
-        height: 48px;
-      }
-
-      .nav-btn,
-      .nav-title-btn {
-        height: 40px;
-      }
-
-      .nav-title-btn {
-        font-size: 16px;
-      }
-
-      .stats-row {
-        gap: 14px;
-      }
-
-      .stat-card {
-        height: 84px;
-        padding: 0 20px;
-        gap: 6px;
-      }
-
-      .stat-label {
-        font-size: 13px;
-      }
-
-      .stat-heart {
-        width: 18px;
-        height: 18px;
-      }
-
-      .stat-value {
-        font-size: 26px;
-      }
-
-      .stat-card-total .stat-value {
-        font-size: 28px;
-      }
     }
 
     @media (min-width: 1440px) and (min-height: 900px) {
       :root {
-        --grid-gap: 10px;
-        --heart-size: 19px;
+        --grid-gap: 9px;
+        --cell: 106px;
+        --heart-size: 18px;
         --heart-step: 10px;
-        --heart-slot-h: 26px;
+        --heart-slot-h: 25px;
+      }
+
+      .top-bar {
+        gap: 12px;
+      }
+
+      .stats-strip {
+        gap: 7px;
+      }
+
+      .stat-pill,
+      .month-nav,
+      .theme-toggle,
+      .auth-btn {
+        height: 54px;
+      }
+
+      .stat-pill {
+        width: 86px;
+        padding: 0 12px;
+      }
+
+      .stat-value {
+        font-size: 18px;
+      }
+
+      .month-nav {
+        grid-template-columns: 38px 178px 38px;
+      }
+
+      .nav-btn {
+        width: 38px;
+      }
+
+      .nav-title-btn {
+        width: 178px;
+        font-size: 17px;
+      }
+
+      .auth-btn {
+        width: 98px;
+      }
+
+      .theme-toggle {
+        width: 112px;
       }
 
       .day-num {
-        font-size: 19px;
+        font-size: 18px;
         height: 24px;
         line-height: 24px;
       }
 
       .month-name {
-        font-size: 18px;
+        font-size: 17px;
       }
     }
 
@@ -1569,13 +1782,6 @@
       <symbol id="heart-svg" viewBox="0 0 24 24">
         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
       </symbol>
-      <symbol id="icon-minus" viewBox="0 0 24 24">
-        <line x1="5" y1="12" x2="19" y2="12" />
-      </symbol>
-      <symbol id="icon-plus" viewBox="0 0 24 24">
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <line x1="5" y1="12" x2="19" y2="12" />
-      </symbol>
       <symbol id="icon-chevron-left" viewBox="0 0 24 24">
         <polyline points="15 18 9 12 15 6" />
       </symbol>
@@ -1599,9 +1805,6 @@
       <symbol id="icon-moon" viewBox="0 0 24 24">
         <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
       </symbol>
-      <symbol id="icon-check" viewBox="0 0 24 24">
-        <polyline points="20 6 9 17 4 12" />
-      </symbol>
       <symbol id="icon-lock" viewBox="0 0 24 24">
         <rect x="4" y="11" width="16" height="10" rx="2.5" />
         <path d="M8 11V7a4 4 0 0 1 8 0v4" />
@@ -1615,41 +1818,34 @@
   </svg>
 
   <main class="app">
-    <!-- 1. Top Header Bar -->
+    <!-- 1. Top Bar: 3 Stat Blocks | Month Switcher | Auth & Theme -->
     <header class="top-bar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg><use href="#heart-svg"></use></svg>
-        </span>
-        <span class="brand-title">Календарь</span>
+      <div class="stats-strip" aria-label="Статистика">
+        <div class="stat-pill" title="Всего">
+          <span class="stat-label">Всего</span>
+          <div class="stat-value-wrap">
+            <svg class="stat-heart" id="totalHeartIcon" aria-hidden="true"><use href="#heart-svg"></use></svg>
+            <span class="stat-value zero" id="totalHeartsValue">0</span>
+          </div>
+        </div>
+
+        <div class="stat-pill" title="За месяц">
+          <span class="stat-label">За месяц</span>
+          <div class="stat-value-wrap">
+            <svg class="stat-heart" id="monthHeartIcon" aria-hidden="true"><use href="#heart-svg"></use></svg>
+            <span class="stat-value zero" id="monthTotalValue">0</span>
+          </div>
+        </div>
+
+        <div class="stat-pill" title="В среднем за месяц">
+          <span class="stat-label">В среднем</span>
+          <div class="stat-value-wrap">
+            <svg class="stat-heart" id="avgHeartIcon" aria-hidden="true"><use href="#heart-svg"></use></svg>
+            <span class="stat-value zero" id="avgMonthValue">0</span>
+          </div>
+        </div>
       </div>
 
-      <div class="top-actions">
-        <button type="button" class="auth-btn" id="btnAuth" aria-label="Вход для редакторов" title="Вход для редакторов">
-          <span class="auth-dot" aria-hidden="true"></span>
-          <svg class="auth-icon-login" aria-hidden="true"><use href="#icon-lock"></use></svg>
-          <svg class="auth-icon-logout" aria-hidden="true"><use href="#icon-logout"></use></svg>
-          <span class="auth-btn-label" id="authBtnLabel">Вход</span>
-        </button>
-
-        <button type="button" class="theme-toggle" id="btnTheme" aria-label="Переключить тему">
-          <svg class="theme-icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
-          <svg class="theme-icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
-          <span id="themeLabel">Светлая</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- 2. Unified Glass Calendar Surface (1:1 Square Cells) -->
-    <section class="calendar-surface" aria-label="Календарь">
-      <div class="weekdays" id="weekdaysRow">
-        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
-      </div>
-      <div class="cal-body" id="calBody"></div>
-    </section>
-
-    <!-- 3. Month / Year Switcher (Below Calendar, Above Stats) -->
-    <div class="month-nav-wrap">
       <nav class="month-nav" aria-label="Навигация по месяцам и годам">
         <button type="button" class="nav-btn" id="btnPrev" aria-label="Предыдущий период">
           <svg aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
@@ -1662,62 +1858,37 @@
           <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
         </button>
       </nav>
-    </div>
 
-    <!-- 4. Three Statistical Glass Cards -->
-    <footer class="stats-row" aria-label="Статистика">
-      <!-- Card 1: Всего -->
-      <div class="stat-card stat-card-total">
-        <span class="stat-label">Всего</span>
-        <div class="stat-value-wrap">
-          <svg class="stat-heart" id="totalHeartIcon" aria-hidden="true"><use href="#heart-svg"></use></svg>
-          <span class="stat-value zero" id="totalHeartsValue">0</span>
-        </div>
-      </div>
+      <div class="top-actions">
+        <button type="button" class="auth-btn" id="btnAuth" aria-label="Вход для редакторов" title="Вход для редакторов">
+          <span class="auth-dot" aria-hidden="true"></span>
+          <svg class="auth-icon-login" aria-hidden="true"><use href="#icon-lock"></use></svg>
+          <svg class="auth-icon-logout" aria-hidden="true"><use href="#icon-logout"></use></svg>
+          <span class="auth-btn-label" id="authBtnLabel">Вход</span>
+        </button>
 
-      <!-- Card 2: За месяц -->
-      <div class="stat-card">
-        <span class="stat-label">За месяц</span>
-        <div class="stat-value-wrap">
-          <svg class="stat-heart" id="monthHeartIcon" aria-hidden="true"><use href="#heart-svg"></use></svg>
-          <span class="stat-value zero" id="monthTotalValue">0</span>
-        </div>
+        <button type="button" class="theme-toggle" id="btnTheme" aria-label="Переключить тему">
+          <svg class="theme-icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          <svg class="theme-icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          <span id="themeLabel">Светлое</span>
+        </button>
       </div>
+    </header>
 
-      <!-- Card 3: В среднем за месяц (по завершённым месяцам) -->
-      <div class="stat-card">
-        <span class="stat-label">В среднем за месяц</span>
-        <div class="stat-value-wrap">
-          <svg class="stat-heart" id="avgHeartIcon" aria-hidden="true"><use href="#heart-svg"></use></svg>
-          <span class="stat-value zero" id="avgMonthValue">0</span>
-        </div>
+    <!-- 2. Unified Glass Calendar Surface (1:1 Square Cells) -->
+    <section class="calendar-surface" id="calendarSurface" aria-label="Календарь">
+      <div class="weekdays" id="weekdaysRow">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
       </div>
-    </footer>
+      <div class="cal-body" id="calBody"></div>
+    </section>
   </main>
 
-  <!-- Date Editing Glass Modal -->
-  <div class="modal-backdrop" id="dateModal" role="dialog" aria-modal="true" aria-labelledby="modalDateLabel">
-    <div class="modal">
+  <!-- Date Hearts Popup Menu (Date + Filled Hearts + Empty Heart Only) -->
+  <div class="modal-backdrop hearts-backdrop" id="dateModal" role="dialog" aria-modal="true" aria-labelledby="modalDateLabel">
+    <div class="modal hearts-menu" id="dateMenuCard">
       <div class="modal-date" id="modalDateLabel"></div>
-      <div class="modal-hearts-preview" id="modalHeartsPreview"></div>
-      <div class="modal-input-row">
-        <input type="number" min="0" step="1" class="modal-num-input" id="modalInput" placeholder="0" inputmode="numeric" />
-      </div>
-      <div class="modal-step-btns">
-        <button type="button" class="modal-step-btn" id="modalMinus" aria-label="Удалить сердечко">
-          <svg aria-hidden="true"><use href="#icon-minus"></use></svg>
-        </button>
-        <button type="button" class="modal-step-btn plus" id="modalPlus" aria-label="Добавить сердечко">
-          <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
-        </button>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="modal-action-btn" id="modalClear">Очистить</button>
-        <button type="button" class="modal-action-btn primary" id="modalDone">
-          <svg width="16" height="16" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#icon-check"></use></svg>
-          <span>Готово</span>
-        </button>
-      </div>
+      <div class="hearts-menu-grid" id="heartsMenuGrid"></div>
     </div>
   </div>
 
@@ -1789,14 +1960,19 @@
         return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : '';
       }
 
-      // Remote-only state (empty until loaded from Supabase; old localStorage data is not migrated)
+      // Remote-only state (empty until loaded from Supabase)
       let dateCounts = {};
       const rowIdToDay = new Map();
+
+      // Sequential per-day Supabase write queue to avoid race conditions on rapid taps
+      const desiredDayValues = new Map();
+      const inFlightDays = new Set();
 
       let currentUser = null;
       let isAuthModalOpen = false;
       let realtimeChannel = null;
       let toastTimer = null;
+      let suppressClickUntil = 0;
 
       const now = new Date();
       let viewYear = now.getFullYear();
@@ -1804,15 +1980,12 @@
       let viewMode = 'month'; // 'month' | 'year'
       let selectedDate = getTodayISO();
 
-      // Modal draft state (committed ONLY on "Готово")
+      // Active date popup state
       let activeModalDate = null;
-      let modalInitialVal = 0;
-      let modalDraftVal = 0;
-      let isCommitting = false;
+      let dateBackdropPointerDown = false;
 
       // Transient animation flags
       let lastAnimatedDate = null;
-      let lastConfirmedDate = null;
       let justSelectedDate = null;
       let pendingCalAnim = null;
 
@@ -1823,6 +1996,7 @@
       const elAuthBtnLabel = document.getElementById('authBtnLabel');
       const elBtnTitle = document.getElementById('btnTitle');
       const elBtnTitleText = document.getElementById('btnTitleText');
+      const elCalendarSurface = document.getElementById('calendarSurface');
       const elWeekdaysRow = document.getElementById('weekdaysRow');
       const elCalBody = document.getElementById('calBody');
 
@@ -1833,10 +2007,9 @@
       const elMonthHeartIcon = document.getElementById('monthHeartIcon');
 
       const elDateModal = document.getElementById('dateModal');
+      const elDateMenuCard = document.getElementById('dateMenuCard');
       const elModalDateLabel = document.getElementById('modalDateLabel');
-      const elModalHeartsPreview = document.getElementById('modalHeartsPreview');
-      const elModalInput = document.getElementById('modalInput');
-      const elModalDone = document.getElementById('modalDone');
+      const elHeartsMenuGrid = document.getElementById('heartsMenuGrid');
 
       const elAuthModal = document.getElementById('authModal');
       const elAuthForm = document.getElementById('authForm');
@@ -1874,7 +2047,7 @@
         elBtnAuth.title = title;
 
         if (!editor && activeModalDate) {
-          cancelDateModal();
+          closeDateModal();
         }
       }
 
@@ -1923,9 +2096,25 @@
           }
         }
 
+        // Preserve any locally queued optimistic writes that are still in flight
+        for (const iso of inFlightDays) {
+          if (desiredDayValues.has(iso)) {
+            const v = desiredDayValues.get(iso);
+            if (v > 0) nextCounts[iso] = v;
+            else delete nextCounts[iso];
+          } else if (getDateCount(iso) > 0) {
+            nextCounts[iso] = getDateCount(iso);
+          } else {
+            delete nextCounts[iso];
+          }
+        }
+
         dateCounts = nextCounts;
         renderCalendar();
         renderStats(animate);
+        if (activeModalDate) {
+          renderHeartsMenu(activeModalDate, false);
+        }
       }
 
       async function saveDayToSupabase(iso, nextVal) {
@@ -1982,6 +2171,37 @@
         }
       }
 
+      async function flushDaySave(iso) {
+        if (inFlightDays.has(iso)) return;
+        inFlightDays.add(iso);
+
+        try {
+          while (desiredDayValues.has(iso)) {
+            const targetVal = desiredDayValues.get(iso);
+            desiredDayValues.delete(iso);
+            await saveDayToSupabase(iso, targetVal);
+          }
+        } catch (err) {
+          console.error('Supabase save error:', err);
+          desiredDayValues.delete(iso);
+          inFlightDays.delete(iso);
+          showToast('Не удалось сохранить в Supabase (проверьте RLS или сеть)', true);
+          await fetchCalendarDays(false);
+          return;
+        } finally {
+          inFlightDays.delete(iso);
+        }
+
+        if (desiredDayValues.has(iso)) {
+          flushDaySave(iso);
+        }
+      }
+
+      function enqueueDaySave(iso, nextVal) {
+        desiredDayValues.set(iso, nextVal);
+        flushDaySave(iso);
+      }
+
       function handleRealtimePayload(payload) {
         if (!payload) return;
 
@@ -1998,11 +2218,15 @@
             return;
           }
 
+          if (inFlightDays.has(iso) || desiredDayValues.has(iso)) return;
           if (getDateCount(iso) === 0) return;
+
           delete dateCounts[iso];
-          if (activeModalDate === iso) modalInitialVal = 0;
           renderCalendar();
           renderStats(true);
+          if (activeModalDate === iso) {
+            renderHeartsMenu(iso, false);
+          }
           return;
         }
 
@@ -2017,6 +2241,8 @@
           rowIdToDay.set(row.id, iso);
         }
 
+        if (inFlightDays.has(iso) || desiredDayValues.has(iso)) return;
+
         const nextVal = Math.max(0, Math.trunc(Number(row.hearts)) || 0);
         const prevVal = getDateCount(iso);
 
@@ -2028,13 +2254,12 @@
           dateCounts[iso] = nextVal;
         }
 
-        if (activeModalDate === iso) {
-          modalInitialVal = nextVal;
-        }
-
         lastAnimatedDate = nextVal > prevVal ? iso : null;
         renderCalendar();
         renderStats(true);
+        if (activeModalDate === iso) {
+          renderHeartsMenu(iso, false);
+        }
         lastAnimatedDate = null;
       }
 
@@ -2087,7 +2312,7 @@
       function applyTheme(theme) {
         const normalized = theme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', normalized);
-        elThemeLabel.textContent = normalized === 'dark' ? 'Светлая' : 'Тёмная';
+        elThemeLabel.textContent = normalized === 'dark' ? 'Светлое' : 'Тёмное';
         elBtnTheme.setAttribute(
           'aria-label',
           normalized === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'
@@ -2225,7 +2450,7 @@
         pendingCalAnim = null;
 
         if (viewMode === 'month') {
-          elBtnTitleText.textContent = MONTHS_NOM[viewMonth];
+          elBtnTitleText.textContent = `${MONTHS_NOM[viewMonth]} ${viewYear}`;
 
           const grid = document.createElement('div');
           grid.className = 'days-grid';
@@ -2266,9 +2491,6 @@
               cell.classList.add('is-selected');
               if (iso === justSelectedDate) cell.classList.add('just-selected');
             }
-            if (iso === lastConfirmedDate) {
-              cell.classList.add('just-confirmed');
-            }
 
             cell.setAttribute('aria-label', `${d} ${MONTHS_GEN[viewMonth]} ${viewYear}: ${val}`);
             if (val > 0) {
@@ -2288,6 +2510,7 @@
             cell.appendChild(heartsEl);
 
             cell.addEventListener('click', () => {
+              if (Date.now() < suppressClickUntil) return;
               selectedDate = iso;
               justSelectedDate = iso;
               renderCalendar();
@@ -2333,6 +2556,7 @@
             cell.appendChild(sumEl);
 
             cell.addEventListener('click', () => {
+              if (Date.now() < suppressClickUntil) return;
               viewMonth = m;
               viewMode = 'month';
               pendingCalAnim = 'mode';
@@ -2347,99 +2571,86 @@
         }
       }
 
+      function createMenuHeartButton(isFilled) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isFilled ? 'heart-slot-btn is-filled' : 'heart-slot-btn is-empty';
+        btn.setAttribute('aria-label', isFilled ? 'Удалить сердечко' : 'Добавить сердечко');
+
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS(SVG_NS, 'use');
+        use.setAttribute('href', '#heart-svg');
+        svg.appendChild(use);
+        btn.appendChild(svg);
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!activeModalDate || !isEditor()) return;
+          applyHeartChange(activeModalDate, isFilled ? -1 : 1);
+        });
+
+        return btn;
+      }
+
+      function renderHeartsMenu(iso, scrollToEnd = false) {
+        if (!iso || activeModalDate !== iso) return;
+        const prevScrollTop = elHeartsMenuGrid.scrollTop;
+        const count = getDateCount(iso);
+        elHeartsMenuGrid.innerHTML = '';
+
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          frag.appendChild(createMenuHeartButton(true));
+        }
+        frag.appendChild(createMenuHeartButton(false));
+        elHeartsMenuGrid.appendChild(frag);
+
+        if (scrollToEnd) {
+          elHeartsMenuGrid.scrollTop = elHeartsMenuGrid.scrollHeight;
+        } else {
+          elHeartsMenuGrid.scrollTop = prevScrollTop;
+        }
+      }
+
+      function applyHeartChange(iso, delta) {
+        if (!isEditor() || !iso) return;
+        const prevVal = getDateCount(iso);
+        const nextVal = Math.max(0, prevVal + delta);
+        if (nextVal === prevVal) return;
+
+        if (nextVal === 0) {
+          delete dateCounts[iso];
+        } else {
+          dateCounts[iso] = nextVal;
+        }
+
+        lastAnimatedDate = delta > 0 ? iso : null;
+        renderHeartsMenu(iso, delta > 0);
+        renderCalendar();
+        renderStats(true);
+        lastAnimatedDate = null;
+
+        enqueueDaySave(iso, nextVal);
+      }
+
       function openDateModal(iso) {
         if (!isEditor()) return;
-        isCommitting = false;
         activeModalDate = iso;
-        modalInitialVal = getDateCount(iso);
-        modalDraftVal = modalInitialVal;
+        dateBackdropPointerDown = false;
 
         const [y, m, d] = iso.split('-').map(Number);
         elModalDateLabel.textContent = `${d} ${MONTHS_GEN[m - 1]} ${y}`;
-        elModalInput.value = modalDraftVal === 0 ? '' : String(modalDraftVal);
-        fillHeartsContainer(elModalHeartsPreview, modalDraftVal, false);
+        renderHeartsMenu(iso, false);
+        elHeartsMenuGrid.scrollTop = 0;
         elDateModal.classList.add('open');
       }
 
-      function updateModalDraftFromInput() {
-        if (!activeModalDate || isCommitting) return;
-        const raw = elModalInput.value.trim();
-        let val = raw === '' ? 0 : parseInt(raw, 10);
-        if (isNaN(val) || val < 0) val = 0;
-        if (raw !== '' && String(val) !== raw) {
-          elModalInput.value = val === 0 ? '' : String(val);
-        }
-        const increased = val > modalDraftVal;
-        modalDraftVal = val;
-        fillHeartsContainer(elModalHeartsPreview, modalDraftVal, increased);
-      }
-
-      function stepModalDraft(delta) {
-        if (!activeModalDate || isCommitting) return;
-        const next = Math.max(0, modalDraftVal + delta);
-        if (next === modalDraftVal) return;
-        const increased = next > modalDraftVal;
-        modalDraftVal = next;
-        elModalInput.value = modalDraftVal === 0 ? '' : String(modalDraftVal);
-        fillHeartsContainer(elModalHeartsPreview, modalDraftVal, increased);
-      }
-
-      async function commitDateModal() {
-        if (!activeModalDate || isCommitting) return;
-        if (!isEditor()) {
-          cancelDateModal();
-          return;
-        }
-
-        isCommitting = true;
-        elModalDone.disabled = true;
-
-        const iso = activeModalDate;
-        const initialVal = modalInitialVal;
-
-        const raw = elModalInput.value.trim();
-        let nextVal = raw === '' ? 0 : parseInt(raw, 10);
-        if (isNaN(nextVal) || nextVal < 0) nextVal = 0;
-
-        const delta = nextVal - initialVal;
-
-        triggerClassAnim(elModalDone, 'is-confirming');
-
-        if (delta !== 0) {
-          try {
-            await saveDayToSupabase(iso, nextVal);
-            if (nextVal === 0) {
-              delete dateCounts[iso];
-            } else {
-              dateCounts[iso] = nextVal;
-            }
-            lastAnimatedDate = delta > 0 ? iso : null;
-            lastConfirmedDate = iso;
-            renderCalendar();
-            renderStats(true);
-            lastAnimatedDate = null;
-            lastConfirmedDate = null;
-          } catch (err) {
-            console.error('Supabase save error:', err);
-            showToast('Не удалось сохранить в Supabase (проверьте RLS или сеть)', true);
-            isCommitting = false;
-            elModalDone.disabled = false;
-            return;
-          }
-        }
-
-        setTimeout(() => {
-          elDateModal.classList.remove('open');
-          activeModalDate = null;
-          isCommitting = false;
-          elModalDone.disabled = false;
-        }, 140);
-      }
-
-      function cancelDateModal() {
-        if (!activeModalDate || isCommitting) return;
+      function closeDateModal() {
+        if (!activeModalDate) return;
         elDateModal.classList.remove('open');
         activeModalDate = null;
+        dateBackdropPointerDown = false;
       }
 
       function shiftPeriod(dir) {
@@ -2453,6 +2664,82 @@
         pendingCalAnim = dir > 0 ? 'next' : 'prev';
         renderCalendar();
         renderStats(true);
+      }
+
+      function initTouchSwipe() {
+        if (!elCalendarSurface) return;
+
+        let startX = 0;
+        let startY = 0;
+        let startTime = 0;
+        let tracking = false;
+        let axis = null; // 'x' | 'y' | null
+
+        const LOCK_THRESHOLD = 10;
+        const SWIPE_MIN_DISTANCE = 48;
+        const SWIPE_MAX_DURATION = 800;
+
+        elCalendarSurface.addEventListener('touchstart', (e) => {
+          if (activeModalDate || isAuthModalOpen || e.touches.length !== 1) {
+            tracking = false;
+            return;
+          }
+          const t = e.touches[0];
+          startX = t.clientX;
+          startY = t.clientY;
+          startTime = Date.now();
+          tracking = true;
+          axis = null;
+        }, { passive: true });
+
+        elCalendarSurface.addEventListener('touchmove', (e) => {
+          if (!tracking || e.touches.length !== 1) {
+            tracking = false;
+            return;
+          }
+          const t = e.touches[0];
+          const absX = Math.abs(t.clientX - startX);
+          const absY = Math.abs(t.clientY - startY);
+
+          if (!axis && (absX > LOCK_THRESHOLD || absY > LOCK_THRESHOLD)) {
+            if (absY >= absX) {
+              axis = 'y';
+              tracking = false;
+            } else {
+              axis = 'x';
+            }
+          }
+        }, { passive: true });
+
+        elCalendarSurface.addEventListener('touchend', (e) => {
+          if (!tracking || axis === 'y' || !e.changedTouches.length) {
+            tracking = false;
+            axis = null;
+            return;
+          }
+
+          const t = e.changedTouches[0];
+          const dx = t.clientX - startX;
+          const dy = t.clientY - startY;
+          const dt = Date.now() - startTime;
+
+          tracking = false;
+          axis = null;
+
+          if (
+            dt <= SWIPE_MAX_DURATION &&
+            Math.abs(dx) >= SWIPE_MIN_DISTANCE &&
+            Math.abs(dx) > Math.abs(dy) * 1.4
+          ) {
+            suppressClickUntil = Date.now() + 350;
+            shiftPeriod(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+
+        elCalendarSurface.addEventListener('touchcancel', () => {
+          tracking = false;
+          axis = null;
+        }, { passive: true });
       }
 
       elBtnTheme.addEventListener('click', () => {
@@ -2540,24 +2827,20 @@
         renderStats(false);
       });
 
-      document.getElementById('modalPlus').addEventListener('click', () => stepModalDraft(1));
-      document.getElementById('modalMinus').addEventListener('click', () => stepModalDraft(-1));
-      elModalInput.addEventListener('input', updateModalDraftFromInput);
-      elModalInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          commitDateModal();
-        }
+      // Close hearts popup ONLY on clicks outside the menu card
+      elDateMenuCard.addEventListener('click', (e) => {
+        e.stopPropagation();
       });
-      document.getElementById('modalClear').addEventListener('click', () => {
-        if (!activeModalDate || isCommitting) return;
-        modalDraftVal = 0;
-        elModalInput.value = '';
-        fillHeartsContainer(elModalHeartsPreview, 0, false);
+
+      elDateModal.addEventListener('pointerdown', (e) => {
+        dateBackdropPointerDown = (e.target === elDateModal);
       });
-      elModalDone.addEventListener('click', commitDateModal);
+
       elDateModal.addEventListener('click', (e) => {
-        if (e.target === elDateModal) cancelDateModal();
+        if (e.target === elDateModal && dateBackdropPointerDown) {
+          closeDateModal();
+        }
+        dateBackdropPointerDown = false;
       });
 
       document.addEventListener('keydown', (e) => {
@@ -2572,19 +2855,7 @@
         if (activeModalDate) {
           if (e.key === 'Escape') {
             e.preventDefault();
-            cancelDateModal();
-            return;
-          }
-          if (document.activeElement === elModalInput) return;
-          if (e.key === '+' || e.key === '=') {
-            e.preventDefault();
-            stepModalDraft(1);
-          } else if (e.key === '-' || e.key === '_') {
-            e.preventDefault();
-            stepModalDraft(-1);
-          } else if (e.key === 'Enter') {
-            e.preventDefault();
-            commitDateModal();
+            closeDateModal();
           }
           return;
         }
@@ -2606,6 +2877,7 @@
       });
 
       initTheme();
+      initTouchSwipe();
       pendingCalAnim = 'initial';
       renderCalendar();
       renderStats(false);
