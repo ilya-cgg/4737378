@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="metaThemeColor" content="#000000" />
   <title>Календарь сердечек</title>
   <script>
     // Apply saved theme immediately before first paint to prevent flash
     (function () {
       try {
-        var saved = localStorage.getItem('minimal_calendar_theme_v1');
-        if (saved === 'light' || saved === 'dark') {
-          document.documentElement.setAttribute('data-theme', saved);
+        var saved = localStorage.getItem('minimal_calendar_theme_v1') || sessionStorage.getItem('minimal_calendar_theme_v1');
+        var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) {
+          meta.setAttribute('content', theme === 'light' ? '#F3F4F8' : '#000000');
         }
       } catch (e) {}
     })();
@@ -19,8 +25,9 @@
     /* =========================================================
        THEME SYSTEM — AMOLED DARK LUXURY & PORCELAIN LIGHT GLASS
        ========================================================= */
-    :root,
-    [data-theme="dark"] {
+    :root:not([data-theme="light"]),
+    html[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #000000;
       --bg-glow-1: rgba(190, 18, 60, 0.085);
       --bg-glow-2: rgba(148, 163, 184, 0.045);
@@ -82,7 +89,8 @@
       --month-cell-current-shadow: 0 0 20px rgba(244, 63, 94, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.24);
     }
 
-    [data-theme="light"] {
+    html[data-theme="light"] {
+      color-scheme: light;
       --bg: #F3F4F8;
       --bg-glow-1: rgba(225, 29, 72, 0.07);
       --bg-glow-2: rgba(100, 116, 139, 0.07);
@@ -537,6 +545,11 @@
       transition: var(--theme-transition);
     }
 
+    .theme-toggle > *,
+    .auth-btn > * {
+      pointer-events: none;
+    }
+
     .auth-btn {
       width: 78px;
     }
@@ -669,11 +682,11 @@
       display: none;
     }
 
-    [data-theme="dark"] .theme-icon-sun {
+    html[data-theme="dark"] .theme-icon-sun {
       display: block;
     }
 
-    [data-theme="light"] .theme-icon-moon {
+    html[data-theme="light"] .theme-icon-moon {
       display: block;
     }
 
@@ -712,7 +725,7 @@
       opacity: 0.75;
     }
 
-    [data-theme="light"] .calendar-surface::before {
+    html[data-theme="light"] .calendar-surface::before {
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
     }
 
@@ -1011,7 +1024,7 @@
     }
 
     /* =========================================================
-       MODALS & COMPACT HEARTS POPUP MENU (STATIC GEOMETRY)
+       MODALS & NEAR-SQUARE HEARTS POPUP MENU (FIXED RIGHT ♡)
        ========================================================= */
     .modal-backdrop {
       position: fixed;
@@ -1061,39 +1074,44 @@
       letter-spacing: 0.01em;
       color: var(--text);
       user-select: none;
+      flex-shrink: 0;
     }
 
-    /* Compact Hearts Popup Menu — top-anchored in mid-viewport so wrapping never jumps the header */
-    .hearts-backdrop {
-      align-items: flex-start;
-      padding-top: clamp(92px, 26vh, 250px);
-    }
-
+    /* Near-square Hearts Popup Menu: fixed dimensions, empty ♡ pinned at right edge */
     .hearts-menu {
-      width: min(316px, calc(100vw - 32px));
-      max-width: 316px;
-      padding: 20px 20px 22px;
-      gap: 16px;
+      width: 284px;
+      max-width: calc(100vw - 32px);
+      height: 276px;
+      padding: 18px 14px 18px 18px;
+      gap: 14px;
     }
 
-    .hearts-menu-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 46px);
-      gap: 10px;
-      justify-content: center;
-      align-content: start;
+    .hearts-menu-body {
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      min-height: 46px;
-      max-height: min(46dvh, 270px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 52px;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .hearts-filled-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 44px);
+      gap: 6px 4px;
+      align-content: start;
+      justify-content: start;
+      height: 100%;
       overflow-y: auto;
-      padding: 2px 0;
+      padding-top: 4px;
       scrollbar-width: thin;
     }
 
     .heart-slot-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       border: 1px solid transparent;
       background: transparent;
       display: inline-flex;
@@ -1107,8 +1125,8 @@
     }
 
     .heart-slot-btn svg {
-      width: 26px;
-      height: 26px;
+      width: 25px;
+      height: 25px;
       display: block;
       pointer-events: none;
       transition: filter 0.18s ease, stroke 0.18s ease, opacity 0.18s ease;
@@ -1122,13 +1140,27 @@
       filter: var(--heart-glow);
     }
 
-    .heart-slot-btn.is-empty svg {
+    /* Fixed empty heart ♡ button strictly at the right edge */
+    .heart-slot-btn.hearts-add-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      justify-self: end;
+      align-self: start;
+      border-color: var(--border-control);
+      background: var(--glass-control);
+      box-shadow: var(--specular-subtle);
+    }
+
+    .heart-slot-btn.hearts-add-btn svg {
+      width: 28px;
+      height: 28px;
       fill: transparent;
       stroke: var(--text-secondary);
-      stroke-width: 1.8;
+      stroke-width: 1.85;
       stroke-linecap: round;
       stroke-linejoin: round;
-      opacity: 0.82;
+      opacity: 0.9;
     }
 
     @media (hover: hover) {
@@ -1141,12 +1173,12 @@
         filter: var(--heart-glow-strong);
       }
 
-      .heart-slot-btn.is-empty:hover {
+      .heart-slot-btn.hearts-add-btn:hover {
         background: var(--day-val-bg);
         border-color: var(--border-card-hover);
       }
 
-      .heart-slot-btn.is-empty:hover svg {
+      .heart-slot-btn.hearts-add-btn:hover svg {
         stroke: var(--ruby-bright);
         opacity: 1;
       }
@@ -1157,16 +1189,33 @@
       border-color: var(--border-control);
     }
 
-    .heart-slot-btn.is-empty:active {
+    .heart-slot-btn.hearts-add-btn:active {
       background: var(--day-val-bg);
       border-color: var(--border-card-hover);
     }
 
+    .heart-slot-btn.hearts-add-btn:active svg {
+      stroke: var(--ruby-bright);
+      opacity: 1;
+    }
+
     @media (max-width: 359px) {
-      .hearts-menu-grid {
-        grid-template-columns: repeat(5, 40px);
+      .hearts-menu {
+        width: 256px;
+        height: 250px;
+        padding: 16px 12px 16px 16px;
+        gap: 12px;
+      }
+
+      .hearts-menu-body {
+        grid-template-columns: minmax(0, 1fr) 48px;
         gap: 8px;
-        min-height: 40px;
+      }
+
+      .hearts-filled-grid {
+        grid-template-columns: repeat(4, 40px);
+        gap: 6px 4px;
+        padding-top: 4px;
       }
 
       .heart-slot-btn {
@@ -1178,6 +1227,17 @@
       .heart-slot-btn svg {
         width: 23px;
         height: 23px;
+      }
+
+      .heart-slot-btn.hearts-add-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+      }
+
+      .heart-slot-btn.hearts-add-btn svg {
+        width: 25px;
+        height: 25px;
       }
     }
 
@@ -1884,11 +1944,16 @@
     </section>
   </main>
 
-  <!-- Date Hearts Popup Menu (Date + Filled Hearts + Empty Heart Only) -->
-  <div class="modal-backdrop hearts-backdrop" id="dateModal" role="dialog" aria-modal="true" aria-labelledby="modalDateLabel">
+  <!-- Date Hearts Popup Menu (Date + Filled Hearts Area + Fixed Empty Heart at Right Edge) -->
+  <div class="modal-backdrop" id="dateModal" role="dialog" aria-modal="true" aria-labelledby="modalDateLabel">
     <div class="modal hearts-menu" id="dateMenuCard">
       <div class="modal-date" id="modalDateLabel"></div>
-      <div class="hearts-menu-grid" id="heartsMenuGrid"></div>
+      <div class="hearts-menu-body">
+        <div class="hearts-filled-grid" id="heartsFilledGrid"></div>
+        <button type="button" class="heart-slot-btn hearts-add-btn" id="heartAddBtn" aria-label="Добавить сердечко">
+          <svg aria-hidden="true"><use href="#heart-svg"></use></svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1974,6 +2039,10 @@
       let toastTimer = null;
       let suppressClickUntil = 0;
 
+      // Theme state + guard against duplicate mobile synthetic taps
+      let currentTheme = 'dark';
+      let lastThemeToggleAt = 0;
+
       const now = new Date();
       let viewYear = now.getFullYear();
       let viewMonth = now.getMonth();
@@ -1990,6 +2059,7 @@
       let pendingCalAnim = null;
 
       // DOM refs
+      const elMetaThemeColor = document.getElementById('metaThemeColor');
       const elBtnTheme = document.getElementById('btnTheme');
       const elThemeLabel = document.getElementById('themeLabel');
       const elBtnAuth = document.getElementById('btnAuth');
@@ -2009,7 +2079,8 @@
       const elDateModal = document.getElementById('dateModal');
       const elDateMenuCard = document.getElementById('dateMenuCard');
       const elModalDateLabel = document.getElementById('modalDateLabel');
-      const elHeartsMenuGrid = document.getElementById('heartsMenuGrid');
+      const elHeartsFilledGrid = document.getElementById('heartsFilledGrid');
+      const elHeartAddBtn = document.getElementById('heartAddBtn');
 
       const elAuthModal = document.getElementById('authModal');
       const elAuthForm = document.getElementById('authForm');
@@ -2309,22 +2380,45 @@
         subscribeRealtime();
       }
 
-      function applyTheme(theme) {
+      function readSavedTheme() {
+        try {
+          const ls = localStorage.getItem(KEY_THEME);
+          if (ls === 'light' || ls === 'dark') return ls;
+        } catch {}
+        try {
+          const ss = sessionStorage.getItem(KEY_THEME);
+          if (ss === 'light' || ss === 'dark') return ss;
+        } catch {}
+        return null;
+      }
+
+      function applyTheme(theme, persist = true) {
         const normalized = theme === 'light' ? 'light' : 'dark';
+        currentTheme = normalized;
         document.documentElement.setAttribute('data-theme', normalized);
+        document.documentElement.style.colorScheme = normalized;
+        if (elMetaThemeColor) {
+          elMetaThemeColor.setAttribute('content', normalized === 'light' ? '#F3F4F8' : '#000000');
+        }
         elThemeLabel.textContent = normalized === 'dark' ? 'Светлое' : 'Тёмное';
         elBtnTheme.setAttribute(
           'aria-label',
           normalized === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'
         );
-        try {
-          localStorage.setItem(KEY_THEME, normalized);
-        } catch {}
+        if (persist) {
+          try {
+            localStorage.setItem(KEY_THEME, normalized);
+          } catch {}
+          try {
+            sessionStorage.setItem(KEY_THEME, normalized);
+          } catch {}
+        }
       }
 
       function initTheme() {
-        const current = document.documentElement.getAttribute('data-theme') || 'dark';
-        applyTheme(current);
+        const saved = readSavedTheme();
+        const initial = saved || (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+        applyTheme(initial, Boolean(saved));
       }
 
       function getDateCount(iso) {
@@ -2571,11 +2665,11 @@
         }
       }
 
-      function createMenuHeartButton(isFilled) {
+      function createFilledHeartButton() {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = isFilled ? 'heart-slot-btn is-filled' : 'heart-slot-btn is-empty';
-        btn.setAttribute('aria-label', isFilled ? 'Удалить сердечко' : 'Добавить сердечко');
+        btn.className = 'heart-slot-btn is-filled';
+        btn.setAttribute('aria-label', 'Удалить сердечко');
 
         const svg = document.createElementNS(SVG_NS, 'svg');
         svg.setAttribute('aria-hidden', 'true');
@@ -2587,7 +2681,7 @@
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (!activeModalDate || !isEditor()) return;
-          applyHeartChange(activeModalDate, isFilled ? -1 : 1);
+          applyHeartChange(activeModalDate, -1);
         });
 
         return btn;
@@ -2595,21 +2689,20 @@
 
       function renderHeartsMenu(iso, scrollToEnd = false) {
         if (!iso || activeModalDate !== iso) return;
-        const prevScrollTop = elHeartsMenuGrid.scrollTop;
+        const prevScrollTop = elHeartsFilledGrid.scrollTop;
         const count = getDateCount(iso);
-        elHeartsMenuGrid.innerHTML = '';
+        elHeartsFilledGrid.innerHTML = '';
 
         const frag = document.createDocumentFragment();
         for (let i = 0; i < count; i++) {
-          frag.appendChild(createMenuHeartButton(true));
+          frag.appendChild(createFilledHeartButton());
         }
-        frag.appendChild(createMenuHeartButton(false));
-        elHeartsMenuGrid.appendChild(frag);
+        elHeartsFilledGrid.appendChild(frag);
 
         if (scrollToEnd) {
-          elHeartsMenuGrid.scrollTop = elHeartsMenuGrid.scrollHeight;
+          elHeartsFilledGrid.scrollTop = elHeartsFilledGrid.scrollHeight;
         } else {
-          elHeartsMenuGrid.scrollTop = prevScrollTop;
+          elHeartsFilledGrid.scrollTop = prevScrollTop;
         }
       }
 
@@ -2642,7 +2735,7 @@
         const [y, m, d] = iso.split('-').map(Number);
         elModalDateLabel.textContent = `${d} ${MONTHS_GEN[m - 1]} ${y}`;
         renderHeartsMenu(iso, false);
-        elHeartsMenuGrid.scrollTop = 0;
+        elHeartsFilledGrid.scrollTop = 0;
         elDateModal.classList.add('open');
       }
 
@@ -2742,9 +2835,13 @@
         }, { passive: true });
       }
 
-      elBtnTheme.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      elBtnTheme.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const nowTs = Date.now();
+        if (nowTs - lastThemeToggleAt < 220) return;
+        lastThemeToggleAt = nowTs;
+        applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
       });
 
       elBtnAuth.addEventListener('click', async () => {
@@ -2827,7 +2924,18 @@
         renderStats(false);
       });
 
+      // Fixed empty heart ♡ button strictly adds one filled heart while staying in place
+      elHeartAddBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!activeModalDate || !isEditor()) return;
+        applyHeartChange(activeModalDate, 1);
+      });
+
       // Close hearts popup ONLY on clicks outside the menu card
+      elDateMenuCard.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+
       elDateMenuCard.addEventListener('click', (e) => {
         e.stopPropagation();
       });
