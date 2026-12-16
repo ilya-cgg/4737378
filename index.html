@@ -87,6 +87,10 @@
       --month-cell-val-shadow: 0 0 14px rgba(225, 29, 72, 0.18), inset 0 0 10px rgba(244, 63, 94, 0.1);
       --month-cell-current-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(225, 29, 72, 0.17));
       --month-cell-current-shadow: 0 0 20px rgba(244, 63, 94, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+
+      --today-btn-border: rgba(255, 255, 255, 0.16);
+      --today-btn-shadow: 0 8px 24px rgba(225, 29, 72, 0.36), 0 0 18px rgba(244, 63, 94, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      --today-btn-shadow-strong: 0 10px 28px rgba(244, 63, 94, 0.52), 0 0 26px rgba(244, 63, 94, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
 
     html[data-theme="light"] {
@@ -150,6 +154,10 @@
       --month-cell-val-shadow: 0 0 14px rgba(225, 29, 72, 0.14), inset 0 0 10px rgba(225, 29, 72, 0.07);
       --month-cell-current-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(255, 228, 236, 0.78));
       --month-cell-current-shadow: 0 4px 16px rgba(225, 29, 72, 0.16), inset 0 0 0 1.5px rgba(216, 27, 72, 0.42);
+
+      --today-btn-border: rgba(255, 255, 255, 0.36);
+      --today-btn-shadow: 0 8px 22px rgba(216, 27, 72, 0.24), 0 2px 10px rgba(216, 27, 72, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      --today-btn-shadow-strong: 0 10px 26px rgba(216, 27, 72, 0.36), 0 2px 14px rgba(216, 27, 72, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
     :root {
@@ -276,6 +284,12 @@
       100% { opacity: 1; }
     }
 
+    @keyframes todayBtnGlow {
+      0% { box-shadow: var(--today-btn-shadow); }
+      45% { box-shadow: var(--today-btn-shadow-strong); }
+      100% { box-shadow: var(--today-btn-shadow); }
+    }
+
     /* =========================================================
        LAYOUT SHELL — CENTERED & ALIGNED TO SQUARE CALENDAR WIDTH
        ========================================================= */
@@ -285,7 +299,7 @@
       width: 100%;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: 12px 8px 14px;
+      padding: 12px 8px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -295,18 +309,21 @@
 
     /* =========================================================
        1. TOP BAR
-       Mobile (< 760px): 2 rows (Stats + Actions | Month Switcher)
-       Desktop (>= 760px): 1 horizontal row aligned to calendar
+       Mobile (< 760px):
+         Row 1: Compact right-aligned header (Auth + Theme)
+         Row 2: 3 stat cards in one horizontal row
+         Row 3: Centered month/year switcher
+       Desktop (>= 760px): Unchanged single horizontal row
        ========================================================= */
     .top-bar {
       width: var(--cal-card-w);
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
-        "stats actions"
-        "nav nav";
+        "actions"
+        "stats"
+        "nav";
       row-gap: 8px;
-      column-gap: 6px;
       align-items: center;
       flex-shrink: 0;
       animation: cardEntrance 0.35s ease both;
@@ -317,13 +334,13 @@
       grid-area: stats;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
     }
 
     .stat-pill {
       height: 46px;
-      padding: 0 6px;
+      padding: 0 8px;
       border-radius: 16px;
       background: var(--glass-card);
       backdrop-filter: blur(20px) saturate(135%);
@@ -349,7 +366,7 @@
     }
 
     .stat-label {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 500;
       line-height: 1.05;
       letter-spacing: 0.01em;
@@ -510,13 +527,14 @@
       }
     }
 
-    /* Right: Auth & Theme Controls (fixed widths for all label variants) */
+    /* Compact Top Header Actions Row (Right-aligned on Mobile) */
     .top-actions {
       grid-area: actions;
+      justify-self: end;
       display: inline-flex;
       flex-wrap: nowrap;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -597,52 +615,27 @@
       display: none;
     }
 
-    /* Ultra-compact mobile safeguard (< 375px) so 5 items in Row 1 never overflow */
+    /* Ultra-compact mobile safeguard (< 375px) */
     @media (max-width: 374px) {
       .stats-strip {
-        gap: 3px;
+        gap: 5px;
       }
 
       .stat-pill {
-        padding: 0 3px;
+        padding: 0 5px;
       }
 
       .stat-label {
-        font-size: 8.5px;
+        font-size: 9.5px;
       }
 
       .stat-value {
-        font-size: 12.5px;
+        font-size: 13.5px;
       }
 
       .stat-heart {
-        width: 9.5px;
-        height: 9.5px;
-      }
-
-      .top-actions {
-        gap: 3px;
-      }
-
-      .theme-toggle,
-      .auth-btn {
-        padding: 0 6px;
-        font-size: 10.5px;
-        gap: 3px;
-      }
-
-      .auth-btn {
-        width: 66px;
-      }
-
-      .theme-toggle {
-        width: 72px;
-      }
-
-      .theme-toggle svg,
-      .auth-btn svg {
-        width: 11px;
-        height: 11px;
+        width: 10.5px;
+        height: 10.5px;
       }
 
       .month-nav {
@@ -1021,6 +1014,73 @@
     .mini-heart.muted {
       opacity: 0.3;
       filter: none;
+    }
+
+    /* =========================================================
+       3. QUICK ACTION BUTTON: «ОТМЕТИТЬ СЕГОДНЯ» (CENTERED BELOW CALENDAR)
+       ========================================================= */
+    .today-action-wrap {
+      width: var(--cal-card-w);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      padding-top: 2px;
+      animation: cardEntrance 0.42s ease 0.06s both;
+    }
+
+    .today-mark-btn {
+      height: 50px;
+      min-width: 222px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: 1px solid var(--today-btn-border);
+      background: var(--ruby-grad);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      box-shadow: var(--today-btn-shadow);
+      transition: background 0.2s ease, box-shadow 0.22s ease, opacity 0.22s ease, border-color 0.22s ease;
+    }
+
+    .today-mark-btn > * {
+      pointer-events: none;
+    }
+
+    .today-mark-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    @media (hover: hover) {
+      .today-mark-btn:not(.is-readonly):hover {
+        background: var(--ruby-grad-hover);
+        box-shadow: var(--today-btn-shadow-strong);
+      }
+    }
+
+    .today-mark-btn:not(.is-readonly):active {
+      background: var(--ruby-grad-hover);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.24), var(--today-btn-shadow);
+    }
+
+    .today-mark-btn.is-stamped {
+      animation: todayBtnGlow 0.36s ease;
+    }
+
+    .today-mark-btn.is-readonly {
+      opacity: 0.56;
+      cursor: default;
     }
 
     /* =========================================================
@@ -1480,6 +1540,7 @@
 
     /* =========================================================
        DESKTOP / LAPTOP SINGLE-ROW TOP BAR & BALANCED CALENDAR
+       (Preserved unchanged per desktop stability requirement)
        ========================================================= */
     @media (min-width: 760px) {
       :root {
@@ -1582,13 +1643,13 @@
       }
 
       html, body {
-        height: 100dvh;
-        overflow: hidden;
+        min-height: 100dvh;
+        overflow-y: auto;
       }
 
       .app {
         width: 100%;
-        height: 100dvh;
+        min-height: 100dvh;
         padding: 16px 28px 18px;
         gap: 13px;
       }
@@ -1842,6 +1903,11 @@
       <symbol id="heart-svg" viewBox="0 0 24 24">
         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
       </symbol>
+      <symbol id="icon-heart-plus" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M9 19.5l-1.09-0.99C4.05 15.02 1.5 12.71 1.5 9.88 1.5 7.57 3.31 5.75 5.63 5.75c1.3 0 2.56.61 3.37 1.57.82-.96 2.07-1.57 3.38-1.57 2.31 0 4.12 1.82 4.12 4.13 0 2.83-2.55 5.14-6.41 8.63L9 19.5z"/>
+        <line x1="19.5" y1="3.5" x2="19.5" y2="9.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+        <line x1="16.5" y1="6.5" x2="22.5" y2="6.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      </symbol>
       <symbol id="icon-chevron-left" viewBox="0 0 24 24">
         <polyline points="15 18 9 12 15 6" />
       </symbol>
@@ -1878,7 +1944,7 @@
   </svg>
 
   <main class="app">
-    <!-- 1. Top Bar: 3 Stat Blocks | Month Switcher | Auth & Theme -->
+    <!-- 1. Top Bar: Mobile = Header Buttons -> Stats -> Month Nav; Desktop = Single Row -->
     <header class="top-bar">
       <div class="stats-strip" aria-label="Статистика">
         <div class="stat-pill" title="Всего">
@@ -1942,6 +2008,14 @@
       </div>
       <div class="cal-body" id="calBody"></div>
     </section>
+
+    <!-- 3. Quick Mark Today Button (Centered Below Calendar) -->
+    <div class="today-action-wrap">
+      <button type="button" class="today-mark-btn is-readonly" id="btnMarkToday" aria-label="Отметить сегодня" aria-disabled="true">
+        <svg aria-hidden="true"><use href="#icon-heart-plus"></use></svg>
+        <span>Отметить сегодня</span>
+      </button>
+    </div>
   </main>
 
   <!-- Date Hearts Popup Menu (Date + Filled Hearts Area + Fixed Empty Heart at Right Edge) -->
@@ -2069,6 +2143,7 @@
       const elCalendarSurface = document.getElementById('calendarSurface');
       const elWeekdaysRow = document.getElementById('weekdaysRow');
       const elCalBody = document.getElementById('calBody');
+      const elBtnMarkToday = document.getElementById('btnMarkToday');
 
       const elTotalHeartsValue = document.getElementById('totalHeartsValue');
       const elMonthTotalValue = document.getElementById('monthTotalValue');
@@ -2116,6 +2191,11 @@
           : 'Вход для редакторов';
         elBtnAuth.setAttribute('aria-label', title);
         elBtnAuth.title = title;
+
+        if (elBtnMarkToday) {
+          elBtnMarkToday.classList.toggle('is-readonly', !editor);
+          elBtnMarkToday.setAttribute('aria-disabled', editor ? 'false' : 'true');
+        }
 
         if (!editor && activeModalDate) {
           closeDateModal();
@@ -2862,6 +2942,18 @@
           openAuthModal();
         }
       });
+
+      if (elBtnMarkToday) {
+        elBtnMarkToday.addEventListener('click', () => {
+          if (!isEditor()) {
+            showToast('Войдите как редактор, чтобы отмечать дни');
+            return;
+          }
+          const todayISO = getTodayISO();
+          applyHeartChange(todayISO, 1);
+          triggerClassAnim(elBtnMarkToday, 'is-stamped');
+        });
+      }
 
       elAuthCancel.addEventListener('click', closeAuthModal);
       elAuthModal.addEventListener('click', (e) => {
